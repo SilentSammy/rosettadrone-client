@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+.venv/
+
+# Keep the selected distributable APK; build outputs remain excluded elsewhere.
+apk/artifacts/
