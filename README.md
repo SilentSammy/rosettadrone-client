@@ -4,7 +4,7 @@ This package contains an Android RosettaDrone build and small Python ground-stat
 
 ## Contents
 
-- `apk/RosettaDrone-5.2.0-debug-VIDEOFIX.apk` — installable Android application.
+- `apk/releases/RosettaDrone-5.2.0-debug-TRANSCODE-IDR.apk` — installable Android application.
 - `mavlink_probe.py` — safe telemetry connectivity test.
 - `video_probe.py` — checks for incoming RTP packets without decoding video.
 - `virtual_joystick.py` — keyboard/gamepad teleoperation without video.
@@ -19,7 +19,7 @@ Test with the aircraft unarmed and propellers removed until telemetry, control d
 
 ## Android setup
 
-1. Install `apk/RosettaDrone-5.2.0-debug-VIDEOFIX.apk` on the Android device.
+1. Install `apk/releases/RosettaDrone-5.2.0-debug-TRANSCODE-IDR.apk` on the Android device.
 2. Connect the Android device to a supported DJI controller and open RosettaDrone.
 3. Put the Android device and ground-station computer on the same network.
 4. In RosettaDrone Settings, enable **Use external device for GCS**.
@@ -31,12 +31,25 @@ The Android device normally requires internet access the first time the DJI SDK 
 
 ## Python setup
 
+### Windows (PowerShell)
+
 Open PowerShell in this directory:
 
 ```powershell
 py -m venv .venv
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
 .\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+### Linux
+
+Open a terminal in this directory:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
@@ -49,10 +62,18 @@ Test MAVLink telemetry:
 python .\mavlink_probe.py --duration 30
 ```
 
+```bash
+python mavlink_probe.py --duration 30
+```
+
 Test for RTP traffic on UDP port 5600:
 
 ```powershell
 python .\video_probe.py --duration 15
+```
+
+```bash
+python video_probe.py --duration 15
 ```
 
 Only one program can listen on a given UDP port at a time. Close `video_probe.py` before starting the video client.
@@ -65,16 +86,28 @@ Preview controls without transmitting motion commands:
 python .\virtual_joystick.py
 ```
 
+```bash
+python virtual_joystick.py
+```
+
 Enable live control:
 
 ```powershell
 python .\virtual_joystick.py --live
 ```
 
+```bash
+python virtual_joystick.py --live
+```
+
 Enable live control with video:
 
 ```powershell
 python .\teleop_video.py --live
+```
+
+```bash
+python teleop_video.py --live
 ```
 
 Keyboard controls:

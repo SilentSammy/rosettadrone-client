@@ -1918,10 +1918,13 @@ public class MainActivity extends AppCompatActivity implements OnMapReadyCallbac
     // --------------------------------------------------------------------------------------------
     // To be moved later for better structure....
     private boolean isTranscodedVideoFeedNeeded() {
-        if (VideoFeeder.getInstance() == null) {
-            return false;
-        }
-        return VideoFeeder.getInstance().isFetchKeyFrameNeeded() || VideoFeeder.getInstance()
-                .isLensDistortionCalibrationNeeded();
+        // The DJI SDK's "primary" video feed has been observed to never emit
+        // an IDR/keyframe NAL on some aircraft (e.g. Mini SE), leaving late
+        // RTP viewers with SPS/PPS and non-IDR slices only and nothing
+        // decodable. The transcoded feed is DJI's own compatibility path and
+        // reliably includes keyframes, so always use it rather than relying
+        // on isFetchKeyFrameNeeded()/isLensDistortionCalibrationNeeded(),
+        // which only cover DJI's own narrower use cases.
+        return VideoFeeder.getInstance() != null;
     }
 }
