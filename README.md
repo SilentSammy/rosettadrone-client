@@ -4,7 +4,7 @@ This package contains an Android RosettaDrone build and small Python ground-stat
 
 ## Contents
 
-- `apk/releases/RosettaDrone-5.2.0-debug-TRANSCODE-IDR.apk` — installable Android application.
+- `apk/releases/RosettaDrone-5.2.0-debug-PRIMARY-SURFACE-TEST.apk` — installable Android application using DJI's primary feed by default.
 - `mavlink_probe.py` — safe telemetry connectivity test.
 - `video_probe.py` — checks for incoming RTP packets without decoding video.
 - `virtual_joystick.py` — keyboard/gamepad teleoperation without video.
@@ -19,7 +19,7 @@ Test with the aircraft unarmed and propellers removed until telemetry, control d
 
 ## Android setup
 
-1. Install `apk/releases/RosettaDrone-5.2.0-debug-TRANSCODE-IDR.apk` on the Android device.
+1. Install `apk/releases/RosettaDrone-5.2.0-debug-PRIMARY-SURFACE-TEST.apk` on the Android device.
 2. Connect the Android device to a supported DJI controller and open RosettaDrone.
 3. Put the Android device and ground-station computer on the same network.
 4. In RosettaDrone Settings, enable **Use external device for GCS**.
@@ -28,6 +28,47 @@ Test with the aircraft unarmed and propellers removed until telemetry, control d
 7. Return to RosettaDrone's main flight screen after changing settings.
 
 The Android device normally requires internet access the first time the DJI SDK registers after installation.
+
+## Build the Android APK (Windows)
+
+The Android project is `apk/source`. It uses the Gradle wrapper, Gradle 6.8.3,
+Android Gradle Plugin 3.6.4, and Java 11. Use Java 11 for this project; newer
+JDKs can fail with an `Unsupported class file major version` error.
+
+Before building, create the ignored file
+`apk/source/app/src/main/res/values/keys.xml` with your own DJI and Google Maps
+keys:
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dji_key">YOUR_DJI_KEY</string>
+    <string name="google_key">YOUR_GOOGLE_MAPS_KEY</string>
+</resources>
+```
+
+Install these Android SDK packages with `sdkmanager`:
+
+```text
+platform-tools
+platforms;android-33
+build-tools;30.0.2
+ndk;22.0.7026061
+```
+
+Then build from the Android source directory:
+
+```powershell
+cd .\apk\source
+$env:JAVA_HOME = 'C:\Path\To\jdk-11'
+$env:ANDROID_SDK_ROOT = 'C:\Path\To\Android\Sdk'
+$env:GRADLE_USER_HOME = 'C:\Path\To\gradle-cache'
+.\gradlew.bat --no-daemon --max-workers=2 assembleDebug
+```
+
+The output is `app\build\outputs\apk\debug\app-debug.apk`. Copy it to
+`apk\releases\` and verify it before distributing. Do not commit `keys.xml`,
+local SDK/JDK directories, or Gradle caches.
 
 ## Python setup
 
